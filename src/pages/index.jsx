@@ -1,50 +1,25 @@
 import Layout from "./Layout.jsx";
-import Game from "./Game";
-import Leaderboard from "./Leaderboard";
-import { Routes, Route, useLocation } from 'react-router-dom';
+import Game from "./Game.jsx";
+import Leaderboard from "./Leaderboard.jsx";
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
-const PAGES = {
-  Game: Game,
-  Leaderboard: Leaderboard,
-};
-
-function _getCurrentPage(url) {
-  if (url.endsWith('/')) {
-    url = url.slice(0, -1);
-  }
-  let urlLastPart = url.split('/').pop();
-  if (urlLastPart.includes('?')) {
-    urlLastPart = urlLastPart.split('?')[0];
-  }
-
-  const pageName = Object.keys(PAGES).find(
-    (page) => page.toLowerCase() === urlLastPart.toLowerCase()
-  );
-  return pageName || Object.keys(PAGES)[0];
-}
-
-function PagesContent() {
+export default function Pages() {
   const location = useLocation();
-  const currentPage = _getCurrentPage(location.pathname);
-
+  // If you need the current page name for Layout, you can derive it from location.hash or location.pathname when using HashRouter.
+  // For now, keep it simple and render Layout without a currentPageName prop.
   return (
-    <Layout currentPageName={currentPage}>
+    <Layout>
       <Routes>
-        {/* 👇 Default index route */}
+        {/* Renders at "#/" */}
         <Route index element={<Game />} />
 
-        {/* 👇 Explicit routes */}
+        {/* Relative paths (no leading /) so HashRouter matches "#/Game" */}
         <Route path="Game" element={<Game />} />
         <Route path="Leaderboard" element={<Leaderboard />} />
 
-        {/* 👇 Catch-all redirect */}
-        <Route path="*" element={<Game />} />
+        {/* Catch-all: go home */}
+        <Route path="*" element={<Navigate to="." replace />} />
       </Routes>
     </Layout>
   );
-}
-
-export default function Pages() {
-  // ✅ Don't wrap another Router here — HashRouter is already in main.jsx
-  return <PagesContent />;
 }
